@@ -1,0 +1,42 @@
+#ifndef ALG_ALLOCATOR_H
+#define ALG_ALLOCATOR_H
+
+#include <sstream>
+#include <vector>
+#include <cstddef>
+#include <unordered_set>
+
+// represents a live range (NOTE: A color of -1 indicates a spill)
+struct Node {
+    std::unordered_set<int> neighbors;
+    int spill_cost {-1};
+    int color {-1};
+    int degree() {return neighbors.size();}
+};
+
+class Allocator {
+    public:
+        Allocator(size_t reg_count, size_t num_nodes);
+        // calls all allocataion phases
+        void allocate();
+        // returns true if the allocation is valid
+        bool is_valid();
+        // writes dummy assembly code to the stream, loading initial values into registers/memory offsets
+        void compile(std::stringstream& stream);
+        // setters
+        void connect(int v, int u);
+        void set_spill_cost(int v, int cost);
+        // getters
+        size_t num_nodes() {return _graph.size();}
+        Node& at(size_t index);
+        Node& operator[](size_t index);
+    private:
+        size_t _reg_count;
+        std::vector<Node> _graph;
+        // allocation phases 
+        void _coallesce();
+        void _simplify();
+        void _select();
+};
+
+#endif
