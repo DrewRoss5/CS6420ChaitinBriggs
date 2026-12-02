@@ -1,6 +1,8 @@
 #ifndef ALG_ALLOCATOR_H
 #define ALG_ALLOCATOR_H
 
+#define SPILL_COLOR -1
+
 #include <sstream>
 #include <vector>
 #include <cstddef>
@@ -9,6 +11,7 @@
 // represents a live range (NOTE: A color of -1 indicates a spill)
 struct Node {
     std::unordered_set<int> neighbors;
+    bool checked;
     int spill_cost {-1};
     int color {-1};
     int degree() {return neighbors.size();}
@@ -26,6 +29,7 @@ class Allocator {
         // setters
         void connect(int v, int u);
         void set_spill_cost(int v, int cost);
+        void set_color(int v, int color);
         // getters
         size_t num_nodes() {return _graph.size();}
         Node& at(size_t index);
@@ -33,6 +37,7 @@ class Allocator {
     private:
         size_t _reg_count;
         std::vector<Node> _graph;
+        bool _is_valid(int v);
         // allocation phases 
         void _coallesce();
         void _simplify();
