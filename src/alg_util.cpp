@@ -1,3 +1,4 @@
+#include <iostream>
 #include <fstream>
 
 #include "alg_util.h"
@@ -22,6 +23,7 @@ int read_int(std::stringstream& stream, char delim, const std::string& error_mes
     }
     if (retval < 0) 
         throw std::runtime_error(error_message);
+    return retval;
 }
 
 // imports a node line from the stream. this can propogate errors from read_int. 
@@ -41,7 +43,10 @@ void import_node(std::stringstream& stream, Allocator& alloc) {
     if (alloc[id].spill_cost != -1)
         throw std::runtime_error("redeclaration of node");
     alloc[id].spill_cost = cost;
-    // read neighbor
+    // check for edge case (no neighbors)
+    if (node_stream.peek() == '\n' || node_stream.peek() == '\r')
+        return;
+    // read neighbors
     while (!node_stream.eof()) {
         int tmp = read_int(node_stream, ' ', "neighbors must be positive, in-range, integers");
         if (tmp >= alloc.num_nodes())
@@ -50,11 +55,11 @@ void import_node(std::stringstream& stream, Allocator& alloc) {
     }
 }
 
-// imports a graph from a file. this can propogate erros from import node
-Allocator import_graph(std::string& file_path) {
+// imports a graph from a file. this can propogate errors from import_node
+Allocator import_graph(const std::string& file_path) {
     // open and validate file
     std::ifstream in_file(file_path);
-    if (in_file.is_open())
+    if (!in_file.is_open())
         throw std::runtime_error("cannot read graph file. Does it exist?");
     std::stringstream stream;
     stream << in_file.rdbuf();
@@ -67,8 +72,9 @@ Allocator import_graph(std::string& file_path) {
     while (!stream.eof()) {
         import_node(stream, retval);
         count++;
+        
     }
-    if (count != num_nodes - 1)
+    if (count != num_nodes)
         throw std::runtime_error("insufficient nodes defined :(");
     return retval;
 }

@@ -5,6 +5,6 @@
 
 #include "alg_allocator.h"
 
-Allocator import_graph(std::string& file_path);
+Allocator import_graph(const std::string& file_path);
 
 #endif

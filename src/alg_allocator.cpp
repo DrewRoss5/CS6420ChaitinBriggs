@@ -74,7 +74,7 @@ bool Allocator::_is_valid(int v) {
         return true;
     _graph[v].checked = true;
     // nothing to check if this is spilled
-    if (_graph[v].color == SPILL_COLOR)
+    if (_graph[v].color == COLOR_SPILL)
         return true;
     // check neighbors
     for (int neighbor : _graph[v].neighbors) {
