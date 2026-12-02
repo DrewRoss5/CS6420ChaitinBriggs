@@ -2,18 +2,6 @@
 
 #include "alg_allocator.h"
 
-/*
-
-        Allocator(size_t reg_count, size_t num_nodes);
-    
-        void set_spill_cost(int v, int cost);
-        // do these later
-        void compile(std::stringstream& stream);
-        void _coallesce();
-        void _simplify();
-        void _select();
-*/
-
 Allocator::Allocator(size_t reg_count, size_t num_nodes) {
     _reg_count = reg_count;
     _graph.resize(num_nodes);
