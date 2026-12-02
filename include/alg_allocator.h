@@ -1,7 +1,8 @@
 #ifndef ALG_ALLOCATOR_H
 #define ALG_ALLOCATOR_H
 
-#define SPILL_COLOR -1
+
+#define COLOR_SPILL -1
 
 #include <sstream>
 #include <vector>
