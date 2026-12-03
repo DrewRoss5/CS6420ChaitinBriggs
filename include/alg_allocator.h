@@ -19,11 +19,13 @@ struct Node {
     bool spilled {false};
     int spill_cost {-1};
     int color {-1};
+    int merged {-1};
     int degree() {return neighbors.size();}
 };
 
 class Allocator {
     public:
+        Allocator() {}
         Allocator(size_t reg_count, size_t num_nodes);
         // calls all allocataion phases
         void allocate();

@@ -1,4 +1,3 @@
-#include <iostream>
 #include <stdexcept>
 #include <limits>
 
@@ -35,6 +34,7 @@ void Allocator::allocate() {
 void Allocator::_coallesce() {
     // check if we can coallesce any nodes
     for (int i = 0; i < _graph.size(); i++) {
+        // skip already merged nodes
         if (_graph[i].removed)
             continue;
         // initialize resulting combined node
@@ -48,11 +48,11 @@ void Allocator::_coallesce() {
                 for (int neighbor : _graph[candidate].neighbors) 
                     tmp.neighbors.insert(neighbor);
                 if (_safe_coallesece(tmp)) {
-                    std::cout << "Should coallesce on: " << i << ", " << candidate << std::endl;
                     combined = tmp;
                     combined.neighbors.erase(candidate);
                     combined.neighbors.erase(i);
                     _graph[candidate].removed = true;
+                    _graph[candidate].merged = i;
                     _real_size--;
                 }
             }
@@ -134,6 +134,7 @@ void Allocator::_insert(int v) {
             break;
         }
     }
+    _graph[v].removed = false;
     _graph[v].color = color;
     _real_size++;
 }
