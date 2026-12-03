@@ -10,16 +10,14 @@ Allocator::Allocator(size_t reg_count, size_t num_nodes) {
 // ALLOCATION METHODS FOLLOW
 void Allocator::allocate() {
     // for checking valdity post-allocation
-    for (int i = 0; i < _graph.size(); i++)
+    for (int i = 0; i < _graph.size(); i++) {
         _graph[i].checked = false;
-    // allocate
-    _coallesce();
-    _simplify();
-    _select();
+        _graph[i].removed = false;
+    }
 }
 
 void Allocator::_coallesce() {
-    // placeholder
+
 }
 
 void Allocator::_simplify() {
@@ -31,9 +29,17 @@ void Allocator::_select() {
 }
 
 // SETTERS FOLLOW
+// connects u and v
 void Allocator::connect(int v, int u) {
     this->at(v).neighbors.insert(u);
     this->at(u).neighbors.insert(v);
+}
+
+// adds u and v to eachother's move-related list
+void Allocator::move(int v, int u) {
+    this->at(v).move_related.insert(u);
+    this->at(u).move_related.insert(v);
+
 }
 
 void Allocator::set_spill_cost(int v, int cost) {

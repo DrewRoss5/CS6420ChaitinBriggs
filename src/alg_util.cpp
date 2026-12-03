@@ -76,5 +76,31 @@ Allocator import_graph(const std::string& file_path) {
     }
     if (count != num_nodes)
         throw std::runtime_error("insufficient nodes defined :(");
+    // clean up and return
+    in_file.close();
     return retval;
+}
+
+// reads simulated move instructions, and updates the allocator accordingly
+void read_moves(const std::string& file_path, Allocator& alloc) {
+     // open and validate file
+    std::ifstream in_file(file_path);
+    if (!in_file.is_open())
+        throw std::runtime_error("cannot read move file. Does it exist?");
+    std::stringstream stream;
+    stream << in_file.rdbuf();
+    while (!stream.eof()) {
+        // read in two ints
+        int v = read_int(stream, ' ', "variables must be valid, positive integers");
+        if (stream.eof())
+            throw std::runtime_error("missing target for move instruction");
+        int u = read_int(stream, '\n', "variables must be valid, positive integers");
+        // check bounds
+        if (u > alloc.num_nodes() || v > alloc.num_nodes())
+            throw std::runtime_error("variable out of range");
+        // move
+        alloc.move(v, u);
+    }
+    // clean up
+    in_file.close();
 }

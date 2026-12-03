@@ -18,5 +18,4 @@ TEST_CASE("Graph import", "import"){
 	alloc.connect(3, 4);
 	CHECK(alloc[3].neighbors.count(4) != 0);
 	CHECK(alloc[4].neighbors.count(3) != 0);
-
 }

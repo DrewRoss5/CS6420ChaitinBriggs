@@ -7,12 +7,15 @@
 #include <sstream>
 #include <vector>
 #include <cstddef>
+#include <stack>
 #include <unordered_set>
 
 // represents a live range (NOTE: A color of -1 indicates a spill)
 struct Node {
     std::unordered_set<int> neighbors;
+    std::unordered_set<int> move_related;
     bool checked;
+    bool removed;
     int spill_cost {-1};
     int color {-1};
     int degree() {return neighbors.size();}
@@ -29,6 +32,7 @@ class Allocator {
         void compile(std::stringstream& stream);
         // setters
         void connect(int v, int u);
+        void move(int v, int u);
         void set_spill_cost(int v, int cost);
         void set_color(int v, int color);
         // getters
@@ -37,8 +41,14 @@ class Allocator {
         Node& at(size_t index);
         Node& operator[](size_t index);
     private:
+        // member variables
         size_t _reg_count;
         std::vector<Node> _graph;
+        // pass temporaries
+        int _real_size;
+        std::stack<int> _stack;
+
+        // methods
         bool _is_valid(int v);
         // allocation phases 
         void _coallesce();
