@@ -16,13 +16,20 @@ void Allocator::allocate() {
         _graph[i].checked = false;
         _graph[i].removed = false;
     }
+    // reduce the graph to an r-colorable real one
     _real_size = _graph.size();
     bool colorable = false;
     while (!colorable) {
         _coallesce();
         _simplify();
-        _select();
+        colorable = _select();
     }
+    // assign each remaining node a color
+    while (!_stack.empty()) {
+        _insert(_stack.top());
+        _stack.pop();
+    }
+
 }
 
 void Allocator::_coallesce() {
@@ -105,6 +112,32 @@ bool Allocator::_select() {
         _graph[n].neighbors.erase(selected);
     return false;
 }
+
+// inserts a removed node back into the graph
+void Allocator::_insert(int v) {
+    // reconnect neighbors removed when popped
+    for (int n : _graph[v].neighbors) 
+        connect(n, v);
+    // find first valid color
+    int color = -1;
+    for (int candidate = 0; candidate < _reg_count; candidate++) {
+        bool valid = true;
+        for (int n : _graph[v].neighbors) {
+            if (_graph[n].color == candidate) {
+                valid = false;
+                break;
+            }
+        }
+        // check if no neighbors share the color
+        if (valid) {
+            color = candidate;
+            break;
+        }
+    }
+    _graph[v].color = color;
+    _real_size++;
+}
+
 
 // SETTERS FOLLOW
 // connects u and v
