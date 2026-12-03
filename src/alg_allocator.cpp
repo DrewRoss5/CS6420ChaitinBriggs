@@ -55,6 +55,7 @@ void Allocator::_coallesce() {
                     _real_size--;
                     // update neighbors
                     for (int n : _graph[candidate].neighbors) {
+                        _graph[n].neighbors.erase(candidate);
                         _graph[n].neighbors.insert(i);
                         
                     }
