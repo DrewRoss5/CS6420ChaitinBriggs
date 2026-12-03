@@ -74,8 +74,10 @@ Allocator import_graph(const std::string& file_path) {
         count++;
         
     }
-    if (count != num_nodes)
+    if (count != num_nodes) {
+        std::cout << "Expected: " << num_nodes << " Got: " << count << std::endl; 
         throw std::runtime_error("insufficient nodes defined :(");
+    }
     // clean up and return
     in_file.close();
     return retval;

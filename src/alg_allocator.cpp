@@ -101,7 +101,6 @@ bool Allocator::_select() {
         }
     }
     // remove the selected node from the graph
-    std::cout << "Removing: " << selected << std::endl;
     _graph[selected].removed = true;
     _graph[selected].spilled = true;
     _real_size--;

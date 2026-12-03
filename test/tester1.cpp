@@ -4,6 +4,14 @@
 #include "alg_util.h"
 #include "alg_allocator.h"
 
+bool test_allocation(const std::string& file_name) {
+	// import graph and move instructions
+	Allocator alloc = import_graph("../resources/i_graphs/"+file_name+".txt");
+	read_moves("../resources/i_graphs/"+file_name+"_mov.txt", alloc);
+	// allocate and verify
+	alloc.allocate();
+	return alloc.is_valid();
+}
 
 TEST_CASE("Graph import", "import"){
 	Allocator alloc = import_graph("../resources/i_graphs/no_spill.txt");
@@ -40,4 +48,18 @@ TEST_CASE("Coallesce", "combine") {
 	// these weights let us check that the proper nodes were merged
 	CHECK(alloc[0].spill_cost == 11);
 	CHECK(alloc[1].spill_cost == 8);
+}
+
+TEST_CASE("Allocation", "alloc") {
+	// all of these files have been checked manually, this is just a formality to ensure that no future changes break
+	// known good tests
+	std::vector<std::string> names = {
+		"spill",
+		"no_spill",
+		"c_test_1",
+		"c_test_2",
+		"final"
+	};
+	for (const std::string& name : names) 
+		CHECK(test_allocation(name));
 }
