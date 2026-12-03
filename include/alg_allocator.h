@@ -55,6 +55,7 @@ class Allocator {
         void _coallesce();
         void _simplify();
         bool _select();
+        void _insert();
 };
 
 #endif

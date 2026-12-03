@@ -16,9 +16,12 @@ void Allocator::allocate() {
         _graph[i].removed = false;
     }
     _real_size = _graph.size();
-    _coallesce();
-    _simplify();
-    _select();
+    bool colorable = false;
+    while (!colorable) {
+        _coallesce();
+        _simplify();
+        _select();
+    }
 }
 
 void Allocator::_coallesce() {
