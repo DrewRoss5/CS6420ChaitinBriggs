@@ -50,6 +50,7 @@ class Allocator {
 
         // methods
         bool _is_valid(int v);
+        bool _safe_coallesece(Node& candidate);
         // allocation phases 
         void _coallesce();
         void _simplify();

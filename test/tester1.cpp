@@ -18,4 +18,10 @@ TEST_CASE("Graph import", "import"){
 	alloc.connect(3, 4);
 	CHECK(alloc[3].neighbors.count(4) != 0);
 	CHECK(alloc[4].neighbors.count(3) != 0);
+	// test move-related nodes
+	read_moves("../resources/interference_graphs/no_spill_mov.txt", alloc);
+	CHECK(alloc[3].move_related.count(4) != 0);
+	CHECK(alloc[4].move_related.count(3) != 0);
+	CHECK(alloc[1].move_related.count(2) != 0);
+	CHECK(alloc[2].move_related.count(1) != 0);
 }

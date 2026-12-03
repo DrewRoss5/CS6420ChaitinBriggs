@@ -14,10 +14,29 @@ void Allocator::allocate() {
         _graph[i].checked = false;
         _graph[i].removed = false;
     }
+    _real_size = _graph.size();
 }
 
 void Allocator::_coallesce() {
-
+    // check if we can coallesce any nodes
+    for (int i = 0; i < _graph.size(); i++) {
+        if (_graph[i].removed)
+            continue;
+        // initialize resulting combined node
+        Node combined = _graph[i];
+        for (int candidate : _graph[i].move_related) {
+            // check if we can coallesece
+            if (!combined.neighbors.count(candidate)) {
+                // create temporary combined node and see if it passes the test
+                Node tmp = combined;
+                for (int neighbor : _graph[candidate].neighbors) 
+                    tmp.neighbors.insert(neighbor);
+                if (_safe_coallesece(tmp))
+                    combined = tmp;
+            }
+        }
+        _graph[i] = combined;
+    }
 }
 
 void Allocator::_simplify() {
@@ -88,6 +107,19 @@ bool Allocator::_is_valid(int v) {
             return false;
         if (!_is_valid(neighbor))
             return false;
+    }
+    return true;
+}
+
+// checks if a potentail coalleseced node is "safe" (less than k neighbors with degree >= k)
+bool Allocator::_safe_coallesece(Node& candidate) {
+    int count = 0;
+    for (int neighbor : candidate.neighbors) {
+        if (_graph[neighbor].degree() >= _reg_count) {
+            count++;
+            if (count == _reg_count)
+                return false;
+        }
     }
     return true;
 }
