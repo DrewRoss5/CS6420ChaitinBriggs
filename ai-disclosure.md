@@ -1,1 +1,1 @@
-Discolose here if and how AI was used in this assignment.
+AI was used in no part of this assignment.

@@ -137,8 +137,10 @@ void Allocator::_insert(int v) {
 // SETTERS FOLLOW
 // connects u and v
 void Allocator::connect(int v, int u) {
-    this->at(v).neighbors.insert(u);
-    this->at(u).neighbors.insert(v);
+    if (v != u) {
+        this->at(v).neighbors.insert(u);
+        this->at(u).neighbors.insert(v);
+    }
 }
 
 // adds u and v to eachother's move-related list
