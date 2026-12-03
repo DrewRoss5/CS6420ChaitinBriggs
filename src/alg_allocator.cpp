@@ -204,7 +204,17 @@ bool Allocator::_is_valid(int v) {
     return true;
 }
 
-// checks if a potentail coalleseced node is "safe" (less than k neighbors with degree >= k)
+// returns the total sum cost of all spilled nodes
+int Allocator::total_spill() {
+    int sum = 0;
+    for (Node& node : _graph) {
+        if (node.spilled)
+            sum += node.spill_cost;
+    }
+    return sum;
+}
+
+// checks if a potential merge node is "safe" (less than k neighbors with degree >= k)
 bool Allocator::_safe_coallesece(Node& candidate) {
     int count = 0;
     for (int neighbor : candidate.neighbors) {

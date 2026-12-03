@@ -43,9 +43,10 @@ int main(int argc, char** argv) {
       std::cout << "r" << alloc[i].color << std::endl;
     }
   }
+  std::cout << "\nTotal Spill Cost: " << alloc.total_spill() << std::endl; 
   // check validity
   bool valid = alloc.is_valid();
-  std::cout << "\nValid Allocation: ";
+  std::cout << "Valid Allocation: ";
   if (valid)
     std::cout << "Yes" << std::endl;
   else

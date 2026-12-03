@@ -41,6 +41,7 @@ class Allocator {
         // getters
         size_t num_nodes() {return _graph.size();}
         size_t k() {return _reg_count;}
+        int total_spill();
         Node& at(size_t index);
         Node& operator[](size_t index);
     private:
