@@ -31,8 +31,10 @@ void Allocator::_coallesce() {
                 Node tmp = combined;
                 for (int neighbor : _graph[candidate].neighbors) 
                     tmp.neighbors.insert(neighbor);
-                if (_safe_coallesece(tmp))
+                if (_safe_coallesece(tmp)) {
                     combined = tmp;
+                    _graph[candidate].removed = true;
+                }
             }
         }
         _graph[i] = combined;
