@@ -1,5 +1,6 @@
 #include <stdexcept>
 #include <limits>
+#include <iostream>
 
 #include "alg_allocator.h"
 
@@ -49,24 +50,19 @@ void Allocator::_coallesce() {
                     tmp.neighbors.insert(neighbor);
                 if (_safe_coallesece(tmp)) {
                     combined = tmp;
-                    combined.neighbors.erase(candidate);
-                    combined.neighbors.erase(i);
                     _graph[candidate].removed = true;
                     _graph[candidate].merged = i;
                     _real_size--;
+                    // update neighbors
+                    for (int n : _graph[candidate].neighbors) {
+                        _graph[n].neighbors.insert(i);
+                        
+                    }
                 }
             }
         }
+        combined.removed = false;
         _graph[i] = combined;
-    }
-    // clean up step
-    for (Node& node : _graph) {
-        std::unordered_set<int> new_neighbors;
-        for (int neighbor : node.neighbors) {
-            if (!_graph[neighbor].removed)
-                new_neighbors.insert(neighbor);
-        }
-        node.neighbors = new_neighbors;
     }
 }
 
@@ -74,11 +70,9 @@ void Allocator::_simplify() {
     // push all nodes with fewer than k neighbors onto the stack, removing them from the graph
     for (int i = 0; i < _graph.size(); i++) {
         if (_graph[i].removed) 
-            break;
+            continue;
         if (_graph[i].degree() < _reg_count) {
             _graph[i].removed = true;
-            for (int n : _graph[i].neighbors) 
-                _graph[n].neighbors.erase(i);
             _stack.push(i);
             _real_size--;
         }
@@ -106,10 +100,10 @@ bool Allocator::_select() {
         }
     }
     // remove the selected node from the graph
+    std::cout << "Removing: " << selected << std::endl;
     _graph[selected].removed = true;
     _graph[selected].spilled = true;
-    for (int n : _graph[selected].neighbors)
-        _graph[n].neighbors.erase(selected);
+    _real_size--;
     return false;
 }
 
@@ -123,7 +117,7 @@ void Allocator::_insert(int v) {
     for (int candidate = 0; candidate < _reg_count; candidate++) {
         bool valid = true;
         for (int n : _graph[v].neighbors) {
-            if (_graph[n].color == candidate) {
+            if (!_graph[n].removed && _graph[n].color == candidate) {
                 valid = false;
                 break;
             }

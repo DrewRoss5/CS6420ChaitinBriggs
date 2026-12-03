@@ -6,7 +6,7 @@
 
 
 TEST_CASE("Graph import", "import"){
-	Allocator alloc = import_graph("../resources/interference_graphs/no_spill.txt");
+	Allocator alloc = import_graph("../resources/i_graphs/no_spill.txt");
 	CHECK(alloc.num_nodes() == 5);
 	CHECK(alloc.k() == 3);
 	// check connections from file
@@ -19,7 +19,7 @@ TEST_CASE("Graph import", "import"){
 	CHECK(alloc[3].neighbors.count(4) != 0);
 	CHECK(alloc[4].neighbors.count(3) != 0);
 	// test move-related nodes
-	read_moves("../resources/interference_graphs/no_spill_mov.txt", alloc);
+	read_moves("../resources/i_graphs/no_spill_mov.txt", alloc);
 	CHECK(alloc[3].move_related.count(4) != 0);
 	CHECK(alloc[4].move_related.count(3) != 0);
 	CHECK(alloc[1].move_related.count(2) != 0);
@@ -27,8 +27,8 @@ TEST_CASE("Graph import", "import"){
 }
 
 TEST_CASE("Coallesce", "combine") {
-	Allocator alloc = import_graph("../resources/interference_graphs/c_test_1.txt");
-	read_moves("../resources/interference_graphs/c_test_1_mov.txt", alloc);
+	Allocator alloc = import_graph("../resources/i_graphs/c_test_1.txt");
+	read_moves("../resources/i_graphs/c_test_1_mov.txt", alloc);
 	alloc.allocate();
 	// check that nodes 2, 3, and 4 were removed (all should be merged)
 	CHECK(alloc[2].removed);
