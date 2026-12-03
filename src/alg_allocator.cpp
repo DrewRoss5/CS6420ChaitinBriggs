@@ -1,3 +1,4 @@
+#include <iostream>
 #include <stdexcept>
 
 #include "alg_allocator.h"
@@ -15,6 +16,9 @@ void Allocator::allocate() {
         _graph[i].removed = false;
     }
     _real_size = _graph.size();
+    _coallesce();
+    _simplify();
+    _select();
 }
 
 void Allocator::_coallesce() {
@@ -29,15 +33,28 @@ void Allocator::_coallesce() {
             if (!combined.neighbors.count(candidate)) {
                 // create temporary combined node and see if it passes the test
                 Node tmp = combined;
+                tmp.spill_cost += _graph[candidate].spill_cost;
                 for (int neighbor : _graph[candidate].neighbors) 
                     tmp.neighbors.insert(neighbor);
                 if (_safe_coallesece(tmp)) {
+                    std::cout << "Should coallesce on: " << i << ", " << candidate << std::endl;
                     combined = tmp;
+                    combined.neighbors.erase(candidate);
+                    combined.neighbors.erase(i);
                     _graph[candidate].removed = true;
                 }
             }
         }
         _graph[i] = combined;
+    }
+    // clean up step
+    for (Node& node : _graph) {
+        std::unordered_set<int> new_neighbors;
+        for (int neighbor : node.neighbors) {
+            if (!_graph[neighbor].removed)
+                new_neighbors.insert(neighbor);
+        }
+        node.neighbors = new_neighbors;
     }
 }
 

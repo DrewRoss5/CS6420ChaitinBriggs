@@ -25,3 +25,19 @@ TEST_CASE("Graph import", "import"){
 	CHECK(alloc[1].move_related.count(2) != 0);
 	CHECK(alloc[2].move_related.count(1) != 0);
 }
+
+TEST_CASE("Coallesce", "combine") {
+	Allocator alloc = import_graph("../resources/interference_graphs/c_test_1.txt");
+	read_moves("../resources/interference_graphs/c_test_1_mov.txt", alloc);
+	alloc.allocate();
+	// check that nodes 2, 3, and 4 were removed (all should be merged)
+	CHECK(alloc[2].removed);
+	CHECK(alloc[3].removed);
+	CHECK(alloc[4].removed);
+	// check that each remaining node has only one neighbor
+	CHECK(alloc[1].degree() == 1);
+	CHECK(alloc[0].degree() == 1);
+	// these weights let us check that the proper nodes were merged
+	CHECK(alloc[0].spill_cost == 11);
+	CHECK(alloc[1].spill_cost == 8);
+}
