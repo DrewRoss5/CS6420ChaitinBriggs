@@ -1,5 +1,6 @@
 #include <iostream>
 #include <stdexcept>
+#include <limits>
 
 #include "alg_allocator.h"
 
@@ -45,6 +46,7 @@ void Allocator::_coallesce() {
                     combined.neighbors.erase(candidate);
                     combined.neighbors.erase(i);
                     _graph[candidate].removed = true;
+                    _real_size--;
                 }
             }
         }
@@ -71,6 +73,7 @@ void Allocator::_simplify() {
             for (int n : _graph[i].neighbors) 
                 _graph[n].neighbors.erase(i);
             _stack.push(i);
+            _real_size--;
         }
     }
 }
@@ -78,7 +81,29 @@ void Allocator::_simplify() {
 
 // performs the select step, returns true if the graph is r-colorable
 bool Allocator::_select() {
-    return true;
+    // no nodes remain in the graph. We're done!
+    if (_real_size == 0)
+        return true;
+    // find a node to spill, and remove it from the graph
+    // using (spill_cost/ degree) as our heuristic
+    int selected;
+    double min_spill_cost = std::numeric_limits<double>::max();
+    for (int i = 0; i < _graph.size(); i++) {
+        // skip removed nodes
+        if (_graph[i].removed)
+            continue;
+        double cost = static_cast<double>(_graph[i].spill_cost) / _graph[i].degree();
+        if (cost < min_spill_cost) {
+            selected = i;
+            min_spill_cost = cost;
+        }
+    }
+    // remove the selected node from the graph
+    _graph[selected].removed = true;
+    _graph[selected].spilled = true;
+    for (int n : _graph[selected].neighbors)
+        _graph[n].neighbors.erase(selected);
+    return false;
 }
 
 // SETTERS FOLLOW

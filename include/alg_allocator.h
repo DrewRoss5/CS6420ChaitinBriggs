@@ -16,6 +16,7 @@ struct Node {
     std::unordered_set<int> move_related;
     bool checked;
     bool removed;
+    bool spilled {false};
     int spill_cost {-1};
     int color {-1};
     int degree() {return neighbors.size();}
@@ -55,7 +56,7 @@ class Allocator {
         void _coallesce();
         void _simplify();
         bool _select();
-        void _insert();
+        void _insert(int v);
 };
 
 #endif
