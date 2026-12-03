@@ -54,7 +54,7 @@ class Allocator {
         // allocation phases 
         void _coallesce();
         void _simplify();
-        void _select();
+        bool _select();
 };
 
 #endif

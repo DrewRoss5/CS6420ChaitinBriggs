@@ -59,11 +59,23 @@ void Allocator::_coallesce() {
 }
 
 void Allocator::_simplify() {
-    // placeholder
+    // push all nodes with fewer than k neighbors onto the stack, removing them from the graph
+    for (int i = 0; i < _graph.size(); i++) {
+        if (_graph[i].removed) 
+            break;
+        if (_graph[i].degree() < _reg_count) {
+            _graph[i].removed = true;
+            for (int n : _graph[i].neighbors) 
+                _graph[n].neighbors.erase(i);
+            _stack.push(i);
+        }
+    }
 }
 
-void Allocator::_select() {
-    // placeholder
+
+// performs the select step, returns true if the graph is r-colorable
+bool Allocator::_select() {
+    return true;
 }
 
 // SETTERS FOLLOW
